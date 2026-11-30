@@ -138,6 +138,12 @@ function drawChart(curve, current) {
   ctx.setLineDash([]);
   ctx.fillStyle = "#64748b"; ctx.font = "11px system-ui";
   ctx.fillText("feed " + fmtPct(p.xF), W - 78, Y(p.xF) - 5);
+  // 90% recovery marker (ChatGPT point 5 — accepted in part)
+  ctx.strokeStyle = "#16a34a"; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(X(0.90), 14); ctx.lineTo(X(0.90), H - pad); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#15803d"; ctx.font = "11px system-ui";
+  ctx.fillText("90% recovery", X(0.90) - 44, 26);
   // curve — blue purity curve, with a light blue fill underneath so it pops
   ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 3; ctx.beginPath();
   curve.forEach((pt, i) => { const px = X(pt.recovery), py = Y(pt.y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
@@ -216,7 +222,13 @@ function update() {
   setF("flowPerm", res.permFlow.toFixed(1) + " mol/s · " + fmtPct(res.y) + " CO₂");
   setF("flowRet", res.retFlow.toFixed(1) + " mol/s · " + fmtPct(res.x) + " CO₂");
   setF("flowArea", res.area.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²");
-  drawChart(tradeoff(p), res);
+  // Target readout: stage cut needed for 90% recovery, and the purity you get there
+  const curve = tradeoff(p);
+  let best = curve[0];
+  curve.forEach(pt => { if (Math.abs(pt.recovery - 0.90) < Math.abs(best.recovery - 0.90)) best = pt; });
+  const t90 = $("target90");
+  if (t90) t90.textContent = `Target: to reach 90% recovery you need θ ≈ ${(best.theta * 100).toFixed(0)}% — and purity falls to ${fmtPct(best.y)}.`;
+  drawChart(curve, res);
   drawChart2(p, res);
 }
 

@@ -1,4 +1,4 @@
-# Requirement 5 — Two-model comparison (draft, not yet run)
+# Requirement 5 — Two-model comparison (Model 2 run 2026-11-30, ChatGPT)
 
 Project: Membrane gas separation, single-stage CO2 / N2.
 Live site: https://collejack04.github.io/membrane-gas-separation/
@@ -6,9 +6,13 @@ Repo: https://github.com/collejack04/membrane-gas-separation
 Status 2026-11-19: site is live and verified — default case 24.3% purity,
 81.0% recovery, 857 m2. Update 2026-11-24: v3 is live and verified —
 8 sliders (permeate-pressure/vacuum slider added), three preset feeds,
-a live flow diagram and a second chart. This file is a local draft only; it is NOT on
-GitHub yet. Upload it (Add file > Upload files) when the critique below
-has actually been run, and fill in the names/dates in the table.
+a live flow diagram and a second chart. Update 2026-11-30: v4 is live —
+colours-only redesign, same numbers. Model 2 ran 2026-11-30: ChatGPT,
+critique pasted below in section 3, accept/reject filled in by Jack
+with Muse. v4 is preserved here as the Model 1 baseline; accepted
+changes are implemented as v5, so the story is initial AI → independent
+critique → engineering judgment → revised model. Upload this file
+(Add file > Upload files) once section 3 is filled in.
 
 ## 1. Model 1 — the plan that was actually built
 
@@ -104,13 +108,28 @@ reject each point:
    Rank your changes: must-fix, should-fix, nice-to-have.
 ---
 
-## 3. Accept / reject log (fill in after Model 2 replies)
+## 3. Accept / reject log — Model 2 is ChatGPT, run 2026-11-30
+
+ChatGPT's overall grade was ~8/10, with praise for the interactive model,
+Python reference, theory page and live calculations. Its 10 points, with
+Jack's decisions (made with Muse, 2026-11-30):
 
 | # | Model 2 point | Accept / reject | Reason / what changed |
 |---|---------------|-----------------|-----------------------|
-| 1 | (paste the point) | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | Presets need stronger justification — α=35 for what membrane, at what temperature, from what data? | ACCEPT in part | Fair. Presets are now labelled on the site as illustrative teaching values within textbook ranges (glassy-polymer CO2/N2 α of order 20–50, CO2/CH4 of order 15–35, Baker; Seader et al.), not measurements for a named commercial membrane. No specific dataset was invented — that would be fabrication. |
+| 2 | Site makes the model sound more realistic than it is — "real plants use vacuum", "real modules beat complete mixing by 10–20% in purity" too broad | ACCEPT | Fair. Softened on the site and in theory.md: vacuum is "one reason some plants pull a vacuum — you pay for the pump", and cross-flow/counter-current "can predict different performance and are generally more representative", with no 10–20% number claimed. |
+| 3 | Area calculation (A = P/(J_A+J_B), 857 m²) needs its assumptions stated more obviously | ACCEPT | Fair. Added an assumptions note next to the area output on the App tab and in Theory §6: model area, not a plant-design quote — constant Q, no pressure drop, no support/mass-transfer resistance, no concentration polarisation, no fouling, no temperature effects. |
+| 4 | Needs actual validation — JS vs Python agreeing is code check, not independent validation. Suggests hand calc, published example, or limiting cases | ACCEPT (limiting cases + hand calc); REJECT published example for now | Limiting cases added to Theory, all verified with src/membrane.py 2026-11-30: α→1 gives y≈15.1% (≈xF, no separation); r→1 gives y≈15.1% and area blows up to 38,221 m²; θ=5% gives 51.6%/17.2%, θ=90% gives 16.2%/97.5%. The hand-worked default case in Theory §7 (24.3%/81.0%/857 m²) is the independent hand calc. A published-example reproduction is noted as future work, out of scope for this submission. |
+| 5 | Graph could communicate more — add 90% recovery / 90% purity markers, or a desired-specification input | ACCEPT in part | Added a 90% recovery marker and a live target readout: at the default case, 90% recovery needs θ≈68% and gives only 19.9% purity. Rejected a 90% purity marker — unreachable at the default case (max ~55% at low θ), so it would be misleading. A full desired-spec input box was rejected for now; the target readout does the design job without a new solver. |
+| 6 | Too much "AI project" language — engineering should be the star, AI process a separate section | REJECT major change | The brief requires AI-process documentation, so the AI Project tab has to say so. The App tab already leads with the engineering problem, and the AI framing lives in its own tab. No code change. |
+| 7 | GitHub repo could look more polished — description, website, topics | ACCEPT | Easy, Jack does it in GitHub Settings (not code): description "Interactive single-stage CO2/N2 membrane gas separation model using the Weller–Steiner complete-mixing model", website https://collejack04.github.io/membrane-gas-separation/, topics chemical-engineering, membrane-separation, gas-separation, co2-capture, process-design. |
+| 8 | README should be restructured — Overview, Objective, Model, Demo, Results, Validation, Limitations, AI Process, How to Run | ACCEPT | README rewritten in that structure in v5. |
+| 9 | Permeability vs permeance distinction should be visually prominent, not buried in theory | ACCEPT | Added a prominent callout on the App tab: "Selectivity → separation, Permeance → area". Theory already explained it well; now it is visible on the demo itself. |
+| 10 | "One stage cannot give high purity and high recovery" needs qualification — depends on feed, α, r, θ, definition of "high" | ACCEPT | Fair. Qualified everywhere on the site: "For this 15% feed, α=30, r=0.20, one stage cannot give both high purity and high recovery." |
+| — | "Do not change anything yet — preserve v4 as the AI #1 baseline" | ACCEPT in part | v4 is preserved here as the baseline (recorded above). Accepted changes above are implemented as v5, which is exactly the story ChatGPT describes: initial AI → independent critique → engineering judgment → revised model. |
+
+Model 2 name: ChatGPT  Date run: 2026-11-30
+Model 1 name: Muse  Date: 2026-11-19
 
 Decisions already made by Jack / Model 1 (record these as the baseline,
 so the comparison is honest):
@@ -125,7 +144,7 @@ so the comparison is honest):
 - Bisection over a closed-form solve: ACCEPTED — never diverges at
   extreme theta or r, which matters for live sliders.
 
-Model 2 name: __________________  Date run: ____________
+Model 2 name: ChatGPT  Date run: 2026-11-30
 Model 1 name: Muse  Date: 2026-11-19
 
 ## 4. Presentation outline (for the YouTube video, req. 2-3)
@@ -170,8 +189,9 @@ placeholders in index.html, "About this AI project".
 - [ ] 4. Documentation — theory.md is done; fill in the "About this
       AI project" section in index.html with the Model 1 / Model 2
       names, prompts, iteration notes and this file's accept/reject log.
-- [ ] 5. Two-model comparison — this file is the draft; run the prompt
-      in section 2 in a second model, then fill in section 3.
+- [x] 5. Two-model comparison — run 2026-11-30 in ChatGPT; section 3
+      filled in with 10 points, accept/reject and reasons; accepted
+      changes implemented as v5. Upload this file to the repo.
 - [ ] 6. Attribution — solo or group? Not yet stated. If solo, record
       "individual submission, max 50 points"; if a group, add each
       member + contribution before submission.

@@ -50,7 +50,7 @@
 
   <main class="main">
     <div class="hero">
-      <div class="kicker">Separations &amp; Processes · AI Project<span class="ver-badge">v4 · fresh colours</span></div>
+      <div class="kicker">Separations &amp; Processes · AI Project<span class="ver-badge">v5 · ChatGPT critique applied</span></div>
       <h1>Membrane gas separation: purity vs recovery</h1>
       <p>Power plants, gas wells, and farms all make a gas mix — and a thin plastic film can pull the CO₂ out without boiling anything. A single-stage CO₂ membrane, modelled with the complete-mixing model and solved by bisection on the Weller–Steiner equation. The tradeoff is mapped live: how strongly purity falls as you push for more recovery, which is what makes one stage unable to give both. JavaScript performs the computation; a Python reference confirms it.</p>
     </div>
@@ -79,6 +79,7 @@
         <button class="preset" data-preset="biogas"><b>Biogas — upgrading</b><span>Farm digester · 40% CO₂ in CH₄ · 8 bar<br>Goal: pipeline-grade methane. Rich feed = much easier.</span></button>
       </div>
       <p class="note-blue" id="presetStory">Power-plant flue gas: only 15% CO₂, the rest mostly N₂. The job is to catch CO₂ before it goes up the stack, without boiling a solvent. Low feed CO₂ is why one stage only gets to 24.3% purity here.</p>
+      <p class="note-blue">Presets are illustrative teaching values within textbook ranges (glassy-polymer CO₂/N₂ selectivity of order 20–50, CO₂/CH₄ of order 15–35 — Baker; Seader et al.), not measurements for a named commercial membrane. <b>Selectivity → separation. Permeance → area.</b> Raising selectivity moves the curve up; raising permeability barely moves purity, it just cuts the area.</p>
 
       <h2>What goes where — live flow</h2>
       <div class="flow">
@@ -96,7 +97,9 @@
       </div>
 
       <h2>Purity vs recovery tradeoff — live</h2>
-      <p>Each point on the blue curve is a different stage cut, at your current selectivity, feed composition and pressures. The red dot is where you are now. You cannot get both high purity and high recovery in one stage — that is the point.</p>
+      <p>Each point on the blue curve is a different stage cut, at your current selectivity, feed composition and pressures. The amber dot is where you are now. For this 15% feed, α = 30, r = 0.20, you cannot get both high purity and high recovery in one stage — that is the point.</p>
+      <p class="note-blue" id="target90">Target: to reach 90% recovery you need θ ≈ 68% — and purity falls to 19.9%.</p>
+      <p class="note-blue">Membrane area is a <b>model</b> area, not a plant-design quote. It assumes constant permeance, no pressure drop, no support or mass-transfer resistance, no concentration polarisation, no fouling, and no temperature effects.</p>
       <canvas id="chart" width="920" height="340"></canvas>
       <h2>Purity and recovery vs stage cut — the same tradeoff, another way</h2>
       <p>Blue is recovery, red is purity. As you push more gas through, recovery climbs and purity falls. They cross — that crossing is the compromise you have to pick.</p>
@@ -132,12 +135,20 @@
       <div class="eq">Recovery = θ·y / x<sub>F</sub></div>
       <p>Hard limit: y ≤ xF/θ, otherwise x &lt; 0. You cannot recover more A than you fed.</p>
       <h3>5. Complete-mixing model (Weller–Steiner)</h3>
-      <p>Assumptions: binary, isothermal, steady state; both sides well mixed; Q constant (no plasticisation, no concentration polarisation); no pressure drop; ideal gas. A real cross-flow module does slightly better because composition changes along the membrane — that is a follow-up, not this model.</p>
+      <p>Assumptions: binary, isothermal, steady state; both sides well mixed; Q constant (no plasticisation, no concentration polarisation); no pressure drop; ideal gas. Cross-flow and counter-current modules can predict different performance and are generally more representative of actual module behaviour — that is a follow-up, not this model.</p>
       <div class="eq">y/(1−y) = α · (x − r·y) / ((1−x) − r·(1−y))</div>
       <p>Substitute x from §4 and solve for y. It is implicit, so the code solves it by bisection on y in (xF, xF/θ). Bisection never diverges at extreme θ or r, which matters for a live demo.</p>
       <h3>6. Membrane area</h3>
       <div class="eq">A = P / (J<sub>A</sub> + J<sub>B</sub>)</div>
-      <p>Area scales linearly with feed flow and inversely with permeance. It does not depend on α except through x, y.</p>
+      <p>Area scales linearly with feed flow and inversely with permeance. It does not depend on α except through x, y. This is a <b>model</b> area, not a plant-design result: it assumes constant permeance, constant pressures and compositions under complete mixing, no pressure drop, ideal gas, no module geometry, no membrane-support or mass-transfer resistance, no concentration polarisation, no fouling, and no temperature effects.</p>
+      <h3>6b. Validation — limiting cases (checked with src/membrane.py, 2026-11-30)</h3>
+      <p>JS vs Python agreeing is a code check, not independent validation. These limiting cases are the check that the model itself behaves correctly. The hand-worked default case in §7 is the independent calculation.</p>
+      <table><tr><th>Limit</th><th>What should happen</th><th>What the model gives</th></tr>
+      <tr><td>α → 1 (α = 1.01)</td><td>No separation: y → xF</td><td>y = 15.1%, recovery 50.2%</td></tr>
+      <tr><td>r → 1 (pP = 4.9 bar, pF = 5 bar)</td><td>No driving force: y → xF, area blows up</td><td>y = 15.1%, area 38,221 m²</td></tr>
+      <tr><td>r → 0 (pP = 0.01 bar)</td><td>Best possible at α = 30, θ = 50%</td><td>y = 28.6%, recovery 95.4%</td></tr>
+      <tr><td>θ = 5%</td><td>High purity, low recovery</td><td>y = 51.6%, recovery 17.2%</td></tr>
+      <tr><td>θ = 90%</td><td>High recovery, purity near feed</td><td>y = 16.2%, recovery 97.5%</td></tr></table>
       <h3>7. Worked example (default case)</h3>
       <p>Inputs: xF = 0.15, α = 30, 100 Barrer / 0.1 µm → 1000 GPU, pF = 5 bar, pP = 1 bar → r = 0.20, θ = 0.50, F = 10 mol/s.</p>
       <div class="output">y = 0.243  (24.3% purity)
@@ -152,7 +163,7 @@ A = 5 / 5.84e-3 = 857 m²</div>
       <tr><td>0.72</td><td>0.192</td><td>0.916</td></tr>
       <tr><td>0.95</td><td>0.156</td><td>0.988</td></tr></table>
       <h3>8. What this model does not do</h3>
-      <ul><li>No cross-flow / counter-current pattern (real modules beat complete mixing by 10–20% in purity).</li><li>No concentration polarisation, fouling, or plasticisation.</li><li>No multicomponent feed, no water vapour, no non-ideal gas.</li><li>No cost, no compressor work, no two-stage/recycle design — which is exactly what a real plant needs, because one stage at 15% feed and α = 30 only reaches ~55% purity even at very low recovery.</li></ul>
+      <ul><li>No cross-flow / counter-current pattern (those models can predict different performance and are generally more representative of actual modules).</li><li>No concentration polarisation, fouling, or plasticisation.</li><li>No multicomponent feed, no water vapour, no non-ideal gas.</li><li>No cost, no compressor work, no two-stage/recycle design — which is exactly what a real plant needs, because one stage at 15% feed and α = 30 only reaches ~55% purity even at very low recovery.</li></ul>
       <h3>References</h3>
       <p>Seader, Henley &amp; Roper, <i>Separation Process Principles</i>; Geankoplis, <i>Transport Processes and Separation Process Principles</i>; Weller &amp; Steiner (1950), <i>J. Appl. Phys.</i> 21, 279–283; Baker, <i>Membrane Technology and Applications</i>.</p>
       <p>Full derivation: <a href="docs/theory.md">docs/theory.md</a></p>
@@ -412,11 +423,23 @@ if __name__ == &quot;__main__&quot;:
     <section class="tabpanel" id="panel-aiproject">
       <h2>About this AI project</h2>
       <p>This is an AI project exploring AI capabilities, for Separations and Processes. The demo and Python model were built with AI assistance; the student directed the plan, checked the math against the textbook complete-mixing model, and chose what to accept or reject when a second AI model critiqued the plan.</p>
-      <p><b>Models / process (to fill in for submission):</b> Plan from Model 1, critique from Model 2, implementation compared across at least two models. Prompts, iteration notes, accept/reject justifications, and attribution will be documented here before submission.</p>
+      <p><b>Models / process:</b> Plan from Model 1 — Muse, 2026-11-19. Critique from Model 2 — ChatGPT, 2026-11-30. ChatGPT reviewed the live site and repo, including the JavaScript solver and the theory page, and gave the project ~8/10. The full prompt, all 10 points, and the full accept/reject log are in <a href="docs/ai-comparison.md">docs/ai-comparison.md</a>. v4 is the Model 1 baseline; accepted changes below were implemented as v5.</p>
+      <h3>Accept / reject — with reasoning</h3>
+      <table><tr><th>ChatGPT point</th><th>Decision</th><th>Reasoning</th></tr>
+      <tr><td>Presets need a real membrane source</td><td>Accept in part</td><td>Fair — presets are now labelled as illustrative values within textbook ranges, not a named membrane. No specific dataset was invented, that would be fabrication.</td></tr>
+      <tr><td>"Real plants use vacuum" / "10–20% better" too broad</td><td>Accept</td><td>Fair — softened both claims on the site. No 10–20% number is claimed anywhere now.</td></tr>
+      <tr><td>Area (857 m²) needs its assumptions stated</td><td>Accept</td><td>Fair — added an assumptions note next to the area: model area, not a plant-design quote.</td></tr>
+      <tr><td>Needs real validation, not just JS = Python</td><td>Accept (limiting cases + hand calc)</td><td>Added limiting cases, all checked with the Python solver (α→1 gives no separation, r→1 gives no separation and area blows up). A published-example reproduction was rejected for now as out of scope.</td></tr>
+      <tr><td>Graph should help design — 90% recovery / purity markers</td><td>Accept in part</td><td>Added a 90% recovery marker and target readout (θ≈68%, purity 19.9%). Rejected a 90% purity marker — unreachable here, so it would mislead.</td></tr>
+      <tr><td>Too much "AI project" language</td><td>Reject major change</td><td>The brief requires AI-process documentation, so it has to live here. The App tab already leads with the engineering.</td></tr>
+      <tr><td>GitHub repo polish — description, website, topics</td><td>Accept</td><td>Easy 2-minute job in GitHub Settings, not a code change.</td></tr>
+      <tr><td>README restructure</td><td>Accept</td><td>Rewrote it in the suggested structure: Overview, Objective, Model, Demo, Results, Validation, Limitations, AI Process, How to Run.</td></tr>
+      <tr><td>Permeability vs permeance should be prominent</td><td>Accept</td><td>Added a callout on the App tab: "Selectivity → separation. Permeance → area."</td></tr>
+      <tr><td>"One stage cannot give both" needs qualifying</td><td>Accept</td><td>Fair — now qualified everywhere: "For this 15% feed, α=30, r=0.20, one stage cannot give both."</td></tr></table>
       <p><b>Presentation video:</b> <em>[YouTube link to be added]</em></p>
       <h3>Verbatim YouTube auto-generated transcript</h3>
       <p><em>[To be added as a viewable section here after the presentation is recorded]</em></p>
-      <p><b>What I learned / want to learn next:</b> <em>[to be added — e.g. why selectivity alone does not set purity, the role of pressure ratio, and two-stage / recycle designs]</em></p>
+      <p><b>What I learned:</b> Selectivity alone does not set purity — pressure ratio and stage cut matter as much. Permeability moves area, not the separation curve. One stage cannot give both high purity and high recovery for this 15% feed. <b>Want to learn next:</b> two-stage design with recycle, and cross-flow (not complete-mixing) modelling.</p>
       <p><b>Attribution:</b> Individual submission — Jack Colle. Repo: <a href="https://github.com/collejack04/membrane-gas-separation">github.com/collejack04/membrane-gas-separation</a></p>
     </section>
 

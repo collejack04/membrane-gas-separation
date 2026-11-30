@@ -177,12 +177,14 @@ Tradeoff at the same α, pressures and feed (vary θ only):
 
 Low θ skims only the fastest gas: high purity, low recovery.
 High θ forces almost everything through: high recovery, purity
-falls toward the feed composition. One stage cannot give both.
+falls toward the feed composition. For this 15% feed, α = 30,
+r = 0.20, one stage cannot give both high purity and high recovery.
 
 ## 8. What this model does not do (good presentation slide)
 
-- No cross-flow / counter-current flow pattern (real modules beat
-  complete mixing by 10–20% in purity at the same recovery).
+- No cross-flow / counter-current flow pattern (those models can
+  predict different performance and are generally more representative
+  of actual modules).
 - No concentration polarisation, fouling, or plasticisation.
 - No multicomponent feed, no water vapour, no non-ideal gas.
 - No cost, no compressor work, no two-stage/recycle design —
