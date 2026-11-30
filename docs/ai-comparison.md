@@ -4,7 +4,9 @@ Project: Membrane gas separation, single-stage CO2 / N2.
 Live site: https://collejack04.github.io/membrane-gas-separation/
 Repo: https://github.com/collejack04/membrane-gas-separation
 Status 2026-11-19: site is live and verified — default case 24.3% purity,
-81.0% recovery, 857 m2. This file is a local draft only; it is NOT on
+81.0% recovery, 857 m2. Update 2026-11-24: v3 is live and verified —
+8 sliders (permeate-pressure/vacuum slider added), three preset feeds,
+a live flow diagram and a second chart. This file is a local draft only; it is NOT on
 GitHub yet. Upload it (Add file > Upload files) when the critique below
 has actually been run, and fill in the names/dates in the table.
 
@@ -24,9 +26,13 @@ Plan Model 1 gave, and what was built from it:
   step, GitHub Pages. Python reference model in src/membrane.py with
   the identical solver, verified to agree.
 - Sliders: feed CO2% (15% default), selectivity alpha (30), permeability
-  (100 Barrer), thickness (0.1 um = 1000 GPU), feed pressure (5 bar,
-  permeate 1 bar), stage cut theta (50%), feed flow (10 mol/s).
+  (100 Barrer), thickness (0.1 um = 1000 GPU), feed pressure (5 bar),
+  permeate pressure (1 bar default, 0.2–1 bar — pulling a vacuum lowers
+  r = pP/pF), stage cut theta (50%), feed flow (10 mol/s).
 - Live outputs + purity-vs-recovery curve with the current point marked.
+- v3 additions: three preset feeds (flue gas 15% CO2/5 bar, natural gas
+  8% CO2/15 bar, biogas 40% CO2/8 bar), a live flow diagram, and a
+  second chart of purity and recovery vs stage cut.
 - Full derivation, assumptions and limits in docs/theory.md.
 - Deliberate scope decisions in the plan: complete-mixing, not
   cross-flow; one stage, not two-stage/recycle; static JS, not a
@@ -39,8 +45,13 @@ Verified numbers (python3 src/membrane.py, same as the live site):
   retentate x = 0.057.
 - Low cut (theta=0.02): y = 0.552, recovery = 0.074.
 - High cut (theta=0.83): y = 0.172, recovery = 0.956.
-- Live check 2026-11-19: moving theta 50% -> 62% gave y = 21.2%,
-  recovery = 87.5%.
+- Vacuum (pP 0.2 bar, everything else at default): y = 0.277,
+  recovery = 0.923, area = 683 m2 — verified with the Python solver
+  2026-11-24 (r drops 0.20 -> 0.04, so purity and recovery both rise).
+- Presets (verified in assets/app.js against the same solver):
+  natural gas (8% CO2, alpha=20, 200 Barrer, 15 bar) 14.3% / 89.2% /
+  92 m2; biogas (40% CO2, alpha=35, 100 Barrer, 8 bar) 66.9% / 83.6% /
+  261 m2.
 
 ## 2. Model 2 — paste-ready critique prompt (run this in a DIFFERENT model)
 
@@ -55,8 +66,11 @@ Processes AI project, not building it from scratch. The plan is in
 section 1 above: a single-stage, binary, complete-mixing membrane
 gas separation demo (CO2/N2, Weller-Steiner model, bisection solver),
 as a static GitHub Pages site with sliders for feed CO2%, selectivity,
-permeability, thickness, feed pressure, stage cut and feed flow, plus
-a live purity-vs-recovery curve.
+permeability, thickness, feed pressure, permeate pressure (0.2–1 bar,
+vacuum), stage cut and feed flow, three preset real feeds (flue gas,
+natural gas sweetening, biogas upgrading), a live flow diagram, plus
+a live purity-vs-recovery curve and a second chart of purity and
+recovery vs stage cut.
 
 Critique it in detail, and be specific enough that I can accept or
 reject each point:
@@ -74,10 +88,14 @@ reject each point:
    drop, ideal gas, isothermal) are most likely to break first for
    CO2/N2, and should any be stated more strongly?
 4. Demo design: are the slider ranges sensible (alpha 5-100, feed
-   2-20 bar, theta 5-90%)? Is there a range where the solver breaks,
+   2-20 bar, permeate 0.2-1 bar, theta 5-90%)? Is there a range where the solver breaks,
    gives y > 1, or a misleading result? Is the default case
    (15% CO2, alpha=30, 5 bar -> 1 bar, theta=50% -> 24.3% purity,
    81.0% recovery, 857 m2) realistic for a real polymer membrane?
+   What about the vacuum case (permeate 0.2 bar -> 27.7% purity,
+   92.3% recovery, 683 m2) — is that gain realistic, and should the
+   demo say anything about the cost/energy of pulling the vacuum?
+   Are the three preset feeds realistic as stated?
 5. Presentation story: is "one stage cannot give high purity AND
    high recovery" the right takeaway, and what is the single most
    important number or slider move to show live in class?
@@ -139,7 +157,8 @@ placeholders in index.html, "About this AI project".
 ## 5. Remaining checklist (req. 1-7)
 
 - [x] 1. Website demo — live at collejack04.github.io/membrane-gas-separation,
-      all 7 files in the repo (index.html, README.md, assets/app.js,
+      v3 verified live 2026-11-24 (8 sliders incl. permeate pressure,
+      presets, flow diagram, second chart); all 7 files in the repo (index.html, README.md, assets/app.js,
       assets/style.css, docs/theory.md, src/membrane.py, .gitignore).
       Note: .github/workflows/pages.yml exists locally but was NOT
       uploaded; not needed — Pages was turned on manually in Settings.

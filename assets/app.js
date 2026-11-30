@@ -138,12 +138,14 @@ function drawChart(curve, current) {
   ctx.setLineDash([]);
   ctx.fillStyle = "#64748b"; ctx.font = "11px system-ui";
   ctx.fillText("feed " + fmtPct(p.xF), W - 78, Y(p.xF) - 5);
-  // curve
-  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.5; ctx.beginPath();
+  // curve — blue purity curve, with a light blue fill underneath so it pops
+  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 3; ctx.beginPath();
   curve.forEach((pt, i) => { const px = X(pt.recovery), py = Y(pt.y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.stroke();
-  // current point
-  ctx.fillStyle = "#dc2626"; ctx.beginPath();
+  ctx.lineTo(X(curve[curve.length - 1].recovery), Y(0)); ctx.lineTo(X(curve[0].recovery), Y(0)); ctx.closePath();
+  ctx.fillStyle = "rgba(37,99,235,0.08)"; ctx.fill();
+  // current point — amber, so it stands out from the blue curve
+  ctx.fillStyle = "#ea580c"; ctx.beginPath();
   ctx.arc(X(current.recovery), Y(current.y), 6, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
 }
@@ -165,18 +167,18 @@ function drawChart2(p, res) {
   ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px system-ui";
   ctx.fillText("Stage cut θ →", W / 2 - 40, H - 8);
   const curve = tradeoff(p, 60);
-  // recovery (blue)
-  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.5; ctx.beginPath();
+  // recovery (green — matches the green recovery card)
+  ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3; ctx.beginPath();
   curve.forEach((pt, i) => { const px = X(pt.theta), py = Y(pt.recovery); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.stroke();
-  // purity (red)
-  ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 2.5; ctx.beginPath();
+  // purity (blue — matches the blue purity card)
+  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 3; ctx.beginPath();
   curve.forEach((pt, i) => { const px = X(pt.theta), py = Y(pt.y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.stroke();
   // current point
-  ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(X(p.theta), Y(res.y), 5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#2563eb"; ctx.font = "12px system-ui"; ctx.fillText("— Recovery", pad + 8, 28);
-  ctx.fillStyle = "#e11d48"; ctx.fillText("— Purity", pad + 100, 28);
+  ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(X(p.theta), Y(res.y), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#16a34a"; ctx.font = "bold 12px system-ui"; ctx.fillText("— Recovery", pad + 8, 28);
+  ctx.fillStyle = "#2563eb"; ctx.fillText("— Purity", pad + 110, 28);
 }
 
 function update() {
