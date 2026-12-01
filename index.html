@@ -50,7 +50,7 @@
 
   <main class="main">
     <div class="hero">
-      <div class="kicker">Separations &amp; Processes · AI Project<span class="ver-badge">v6 · final video + transcript</span></div>
+      <div class="kicker">Separations &amp; Processes · AI Project</div>
       <h1>Membrane gas separation: purity vs recovery</h1>
       <p>Power plants, gas wells, and farms all make a gas mix — and a thin plastic film can pull the CO₂ out without boiling anything. A single-stage CO₂ membrane, modelled with the complete-mixing model and solved by bisection on the Weller–Steiner equation. The tradeoff is mapped live: how strongly purity falls as you push for more recovery, which is what makes one stage unable to give both. JavaScript performs the computation; a Python reference confirms it.</p>
     </div>
@@ -68,6 +68,8 @@
       <button class="tab" data-tab="theory">Theory</button>
       <button class="tab" data-tab="python">Python (step by step)</button>
       <button class="tab" data-tab="aiproject">AI Project</button>
+      <button class="tab" data-tab="twostage">Two-stage + recycle</button>
+      <button class="tab" data-tab="realworld">Real world</button>
     </nav>
 
     <section class="tabpanel active" id="panel-app">
@@ -423,7 +425,7 @@ if __name__ == &quot;__main__&quot;:
     <section class="tabpanel" id="panel-aiproject">
       <h2>About this AI project</h2>
       <p>This is an AI project exploring AI capabilities, for Separations and Processes. The demo and Python model were built with AI assistance; the student directed the plan, checked the math against the textbook complete-mixing model, and chose what to accept or reject when a second AI model critiqued the plan.</p>
-      <p><b>Models / process:</b> Plan from Model 1 — Muse, 2026-11-19. Critique from Model 2 — ChatGPT, 2026-11-30. ChatGPT reviewed the live site and repo, including the JavaScript solver and the theory page, and gave the project ~8/10. The full prompt, all 10 points, and the full accept/reject log are in <a href="docs/ai-comparison.md">docs/ai-comparison.md</a>. v4 is the Model 1 baseline; accepted changes below were implemented as v5. v6 adds the final presentation video and its verbatim transcript below.</p>
+      <p><b>Models / process:</b> Plan from Model 1 — Muse, 2026-11-19. Critique from Model 2 — ChatGPT, 2026-11-30. ChatGPT reviewed the live site and repo, including the JavaScript solver and the theory page, and gave the project ~8/10. The full prompt, all 10 points, and the full accept/reject log are in <a href="docs/ai-comparison.md">docs/ai-comparison.md</a>. v4 is the Model 1 baseline; accepted changes below were implemented as v5. Since then the demo has grown a final presentation video and transcript, a two-stage model with recycle, and a real-world references tab.</p>
       <h3>Accept / reject — with reasoning</h3>
       <table><tr><th>ChatGPT point</th><th>Decision</th><th>Reasoning</th></tr>
       <tr><td>Presets need a real membrane source</td><td>Accept in part</td><td>Fair — presets are now labelled as illustrative values within textbook ranges, not a named membrane. No specific dataset was invented, that would be fabrication.</td></tr>
@@ -566,6 +568,67 @@ if __name__ == &quot;__main__&quot;:
 [16:04] And so I hope you guys found this interesting and I hope you have a good rest of your day.</div><p>Transcribed from the video above (faster-whisper, local transcription — YouTube had no captions yet). Word for word as spoken, with timestamps. The practice recording and its critique are in the project files.</p>
       <p><b>What I learned:</b> Selectivity alone does not set purity — pressure ratio and stage cut matter as much. Permeability moves area, not the separation curve. One stage cannot give both high purity and high recovery for this 15% feed. <b>Want to learn next:</b> two-stage design with recycle, and cross-flow (not complete-mixing) modelling.</p>
       <p><b>Attribution:</b> Individual submission — Jack Colle. Repo: <a href="https://github.com/collejack04/membrane-gas-separation">github.com/collejack04/membrane-gas-separation</a></p>
+    </section>
+
+
+    <section class="tabpanel" id="panel-twostage">
+      <h2>Two stages in series — and a recycle to fix recovery</h2>
+      <p>One stage cannot give both high purity and high recovery for this feed. So real plants do what the demo does here: run the gas through a second stage, and recycle what the second stage leaves behind.</p>
+      <p>Stage 1 is the same membrane as the App tab (15% CO₂, α = 30, 100 Barrer, 0.1 µm, 5 bar feed / 1 bar permeate). Its permeate is recompressed to 5 bar and fed to stage 2 — that recompression costs energy, and it is the honest price of a second stage. Stage 2 pushes the purity up. But overall recovery falls, because the stage-2 retentate is thrown away — unless you recycle it back to the feed, so the CO₂ in it gets another pass.</p>
+
+      <div class="panel-controls">
+        <label>Stage-1 stage cut θ₁ <span id="tsTheta1Val">50.0%</span></label>
+        <input type="range" id="tsTheta1" min="5" max="90" step="1" value="50">
+        <div class="hint">How much of the mixed feed goes through stage 1.</div>
+        <label>Stage-2 stage cut θ₂ <span id="tsTheta2Val">50.0%</span></label>
+        <input type="range" id="tsTheta2" min="5" max="90" step="1" value="50">
+        <div class="hint">How much of the stage-1 permeate goes through stage 2. Drop this and purity climbs — try 20%.</div>
+        <label class="check"><input type="checkbox" id="tsRecycle" checked> Recycle the stage-2 retentate back to the feed</label>
+      </div>
+
+      <h2>What goes where — live flow</h2>
+      <div class="flow">
+        <div class="flowbox"><b>Mixed feed to stage 1</b><span id="tsFeedMix">13.3 mol/s · 13.3% CO₂</span></div>
+        <div class="flowarrow">→</div>
+        <div class="flowbox"><b>Stage-1 permeate → stage 2</b><span id="tsFlow1">6.7 mol/s · 21.6% CO₂</span></div>
+        <div class="flowarrow">→</div>
+        <div class="flowbox"><b>Final product (stage-2 permeate)</b><span id="tsFlow2">3.3 mol/s · 34.9% CO₂</span></div>
+      </div>
+      <p class="note-blue">Stage-2 retentate: <b id="tsFlowR2">3.3 mol/s · 8.4% CO₂ → back to stage 1</b></p>
+
+      <div class="outputs">
+        <div class="out"><b id="tsY1">21.6%</b><span>Stage-1 purity</span></div>
+        <div class="out"><b id="tsY2">34.9%</b><span>Final purity (stage-2 permeate)</span></div>
+        <div class="out"><b id="tsRec">77.5%</b><span>Overall CO₂ recovery (of fresh feed)</span></div>
+        <div class="out"><b id="tsArea">1,675 m²</b><span>Total membrane area</span></div>
+        <div class="out"><b id="tsArea1">1,180 m²</b><span>Stage-1 area</span></div>
+        <div class="out"><b id="tsArea2">495 m²</b><span>Stage-2 area</span></div>
+      </div>
+      <p class="note-blue" id="tsExplain" style="margin-top:16px"></p>
+
+      <h2>Same defaults, three designs — the tradeoff in one table</h2>
+      <table><tr><th>Design</th><th>Final purity</th><th>Overall recovery</th><th>Total area</th></tr>
+      <tr><td>One stage</td><td>24.3%</td><td>81.0%</td><td>857 m²</td></tr>
+      <tr><td>Two stages, no recycle</td><td>39.1%</td><td>65.2%</td><td>1,205 m²</td></tr>
+      <tr><td>Two stages + recycle</td><td>34.9%</td><td>77.5%</td><td>1,675 m²</td></tr></table>
+      <p>Read it as a story: the second stage buys purity (24.3% → 39.1%) but throws recovery away (81.0% → 65.2%), because the stage-2 retentate still holds CO₂ and it is lost. Recycling that stream buys most of the recovery back (65.2% → 77.5%). It costs a little purity — the recycled stream is only about 8% CO₂, so it dilutes the mixed feed to 13.3% and the final purity settles at 34.9% instead of 39.1% — and it costs more area, because stage 1 now has to handle 13.3 mol/s instead of 10. And the stage-2 slider is a second tradeoff of its own: at θ₂ = 20% with recycle, final purity climbs to 60.7%, but overall recovery falls to 67.4%.</p>
+      <p class="note-blue">All numbers here come from the same complete-mixing solver as the App tab — stage 2 is just the solver run a second time, and the recycle is the same solver run until the recycled stream stops changing. Python (<code>src/membrane.py</code>, <code>evaluate_two_stage</code>) and the JavaScript in this page agree on all of them.</p>
+    </section>
+
+    <section class="tabpanel" id="panel-realworld">
+      <h2>Where this is actually used</h2>
+      <p>These are real products and pilots, not the demo's illustrative presets. One stage is the teaching model — real plants stage and recycle, exactly like the Two-stage tab.</p>
+
+      <h3>MTR Polaris — CO₂ capture from flue gas (pilot, Norway)</h3>
+      <p>Membrane Technology and Research (MTR) makes Polaris membranes for post-combustion capture. A 10-tonne-per-day pilot of Gen-2 Polaris modules ran on real refinery flue gas at the Technology Centre Mongstad (TCM) in Norway in 2021–22, capturing 61–91% of the CO₂ at 92% purity from 14–25% CO₂ streams. The process uses a sweep/recycle to enrich the feed — the same recycle idea as the Two-stage tab. <a href="https://www.netl.doe.gov/projects/project-information.aspx?k=FE0031591">US DOE / NETL project page</a></p>
+
+      <h3>UOP Separex — natural gas sweetening (commercial since the 1980s)</h3>
+      <p>Cellulose-acetate spiral-wound membranes for removing CO₂ from natural gas, with more than 45 commercial CO₂-removal units installed. The Qadirpur plant in Pakistan (265 MMSCFD) is a two-stage system with intermediate compression, taking gas from 6.5% CO₂ down to 2%. In a two-stage Separex system the first-stage permeate is compressed and fed to a second stage, and hydrocarbon recovery reaches up to 99%, against 95% for a single stage — the same purity-versus-recovery logic as this demo, at industrial scale. <a href="https://www.oil-gasportal.com/thin-film-membrane-technology-advances-in-natural-gas-treatment/">Oil &amp; Gas Portal — thin-film membranes in natural gas treatment</a></p>
+
+      <h3>Evonik Sepuran Green — biogas upgrading (commercial)</h3>
+      <p>Hollow-fibre membranes that strip CO₂ out of raw biogas to make pipeline-grade biomethane, in more than 1,300 plants worldwide — using a patented 3-stage membrane process. EnviTec's Güstrow plant, Germany's largest biogas plant, makes 9,000 tonnes of bio-LNG a year with it. <a href="https://www.evonik.com/en/applications/application_2006872.html">Evonik — Sepuran membranes</a></p>
+
+      <p><b>What ties them together:</b> two of the three run multi-stage designs, and the CO₂-capture pilot recycles. That is the whole lesson of this demo: one stage teaches the tradeoff, but staging and recycling are how the tradeoff gets beaten in practice.</p>
     </section>
 
     <footer>Membrane gas separation demo — complete-mixing model. References: Seader, Henley &amp; Roper; Geankoplis; Weller &amp; Steiner (1950). See Theory tab for full derivation.</footer>

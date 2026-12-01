@@ -204,6 +204,85 @@ def tradeoff_curve(
     return out
 
 
+def evaluate_two_stage(
+    x_feed: float = 0.15,
+    alpha: float = 30.0,
+    permeability_barrer: float = 100.0,
+    thickness_um: float = 0.1,
+    feed_pressure_bar: float = 5.0,
+    perm_pressure_bar: float = 1.0,
+    theta1: float = 0.5,
+    theta2: float = 0.5,
+    feed_flow_mol_s: float = 10.0,
+    recycle: bool = False,
+) -> dict:
+    """Two stages in series, same complete-mixing model per stage.
+
+    Stage 1 permeate (recompressed to the feed pressure) feeds stage 2.
+    If recycle is on, the stage-2 retentate is sent back and mixed with the
+    fresh feed, so the stage-1 feed is F0 + R2 at composition
+    (F0*x0 + R2*x2) / (F0 + R2). That makes the feed depend on the
+    recycle, which depends on the feed, so it is solved by fixed-point
+    iteration on the stage-2 retentate (R2, x2) until it stops moving.
+    Same defaults as evaluate(); the JS demo mirrors this exactly.
+
+    Returns stage-1 purity, final (stage-2) purity, overall recovery
+    (CO2 in final permeate / CO2 in fresh feed), areas, and the mixed
+    feed actually seen by stage 1.
+    """
+    base = dict(
+        alpha=alpha,
+        permeability_barrer=permeability_barrer,
+        thickness_um=thickness_um,
+        feed_pressure_bar=feed_pressure_bar,
+        perm_pressure_bar=perm_pressure_bar,
+    )
+    r2_flow, x2 = 0.0, 0.0
+    for _ in range(500):
+        f_mix = feed_flow_mol_s + (r2_flow if recycle else 0.0)
+        xf_mix = (feed_flow_mol_s * x_feed + (r2_flow * x2 if recycle else 0.0)) / f_mix
+        s1 = evaluate(x_feed=xf_mix, feed_flow_mol_s=f_mix, theta=theta1, **base)
+        s2 = evaluate(
+            x_feed=s1["y_permeate_purity"],
+            feed_flow_mol_s=s1["permeate_flow_mol_s"],
+            theta=theta2,
+            **base,
+        )
+        if not recycle:
+            break
+        new_r2 = s2["retentate_flow_mol_s"]
+        if abs(new_r2 - r2_flow) < 1e-10:
+            r2_flow, x2 = new_r2, s2["x_retentate"]
+            break
+        r2_flow, x2 = new_r2, s2["x_retentate"]
+    f_mix = feed_flow_mol_s + (r2_flow if recycle else 0.0)
+    xf_mix = (feed_flow_mol_s * x_feed + (r2_flow * x2 if recycle else 0.0)) / f_mix
+    s1 = evaluate(x_feed=xf_mix, feed_flow_mol_s=f_mix, theta=theta1, **base)
+    s2 = evaluate(
+        x_feed=s1["y_permeate_purity"],
+        feed_flow_mol_s=s1["permeate_flow_mol_s"],
+        theta=theta2,
+        **base,
+    )
+    co2_in = feed_flow_mol_s * x_feed
+    co2_out = s2["permeate_flow_mol_s"] * s2["y_permeate_purity"]
+    return {
+        "theta1": theta1,
+        "theta2": theta2,
+        "recycle": recycle,
+        "feed_mix_flow_mol_s": f_mix,
+        "x_feed_mix": xf_mix,
+        "y_stage1": s1["y_permeate_purity"],
+        "y_final": s2["y_permeate_purity"],
+        "x_stage2_retentate": s2["x_retentate"],
+        "retentate2_flow_mol_s": s2["retentate_flow_mol_s"],
+        "overall_recovery": co2_out / co2_in if co2_in else 0.0,
+        "area_stage1_m2": s1["area_m2"],
+        "area_stage2_m2": s2["area_m2"],
+        "area_total_m2": s1["area_m2"] + s2["area_m2"],
+    }
+
+
 if __name__ == "__main__":
     # Default demo case: 15% CO2 in N2, alpha=30, 100 Barrer / 0.1 um
     # (= 1000 GPU), 5 bar feed, 1 bar permeate, 50% stage cut,
@@ -216,3 +295,12 @@ if __name__ == "__main__":
     print("\nTradeoff (theta, purity y, recovery):")
     for p in tradeoff_curve(n=9):
         print(f"  theta={p['theta']:.2f}  y={p['y']:.3f}  recovery={p['recovery']:.3f}")
+    print("\nTwo-stage (defaults, theta1=theta2=0.50):")
+    for rec in (False, True):
+        t = evaluate_two_stage(recycle=rec)
+        print(
+            f"  recycle={str(rec):5s}  stage-1 purity={t['y_stage1']:.3f}"
+            f"  final purity={t['y_final']:.3f}"
+            f"  overall recovery={t['overall_recovery']:.3f}"
+            f"  total area={t['area_total_m2']:.0f} m2"
+        )

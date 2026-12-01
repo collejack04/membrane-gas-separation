@@ -204,6 +204,14 @@ placeholders in index.html, "About this AI project".
 - [ ] 7. In-class presentations — last day of class + final exam
       time/location; dates not yet in the brief Jack pasted.
 
+Post-submission additions (2026-12-01, after watching classmates
+present): a Two-stage + recycle tab — the same solver run twice, with
+the stage-2 retentate optionally recycled to the feed (fixed-point
+iteration; JS and Python agree: two-stage 39.1% / 65.2% / 1,205 m²,
+with recycle 34.9% / 77.5% / 1,675 m²) — and a Real world tab with
+verified examples (MTR Polaris at Mongstad, UOP Separex, Evonik
+Sepuran Green). No version badge is shown on the site any more.
+
 Due: "in a couple of weeks" from 2026-11-19 — no exact date in the
 brief Jack pasted. Confirm the exact deadline and the solo/group
 question before recording, so the video and attribution match.

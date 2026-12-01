@@ -61,6 +61,63 @@ function evaluate(p) {
   };
 }
 
+// Two stages in series, same complete-mixing model per stage.
+// Stage 1 permeate (recompressed to the feed pressure) feeds stage 2.
+// With recycle on, the stage-2 retentate is sent back and mixed with the
+// fresh feed, so the stage-1 feed depends on the recycle, which depends
+// on the feed — solved by fixed-point iteration on the stage-2 retentate.
+// Same defaults as the App tab; mirrors evaluate_two_stage() in
+// src/membrane.py exactly. Verified numbers at those defaults:
+//   no recycle: final purity 39.1%, overall recovery 65.2%, area 1205 m2
+//   recycle:    final purity 34.9%, overall recovery 77.5%, area 1675 m2
+function evaluateTwoStage(theta1, theta2, recycle) {
+  const base = { xF: 0.15, alpha: 30, permBarrer: 100, thickUm: 0.1, pF: 5, pP: 1, feedFlow: 10 };
+  let r2Flow = 0, x2 = 0, s1, s2;
+  for (let k = 0; k < 500; k++) {
+    const fMix = base.feedFlow + (recycle ? r2Flow : 0);
+    const xfMix = (base.feedFlow * base.xF + (recycle ? r2Flow * x2 : 0)) / fMix;
+    s1 = evaluate({ ...base, xF: xfMix, feedFlow: fMix, theta: theta1 });
+    s2 = evaluate({ ...base, xF: s1.y, feedFlow: s1.permFlow, theta: theta2 });
+    if (!recycle) break;
+    const newR2 = s2.retFlow;
+    if (Math.abs(newR2 - r2Flow) < 1e-10) { r2Flow = newR2; x2 = s2.x; break; }
+    r2Flow = newR2; x2 = s2.x;
+  }
+  const fMix = base.feedFlow + (recycle ? r2Flow : 0);
+  const xfMix = (base.feedFlow * base.xF + (recycle ? r2Flow * x2 : 0)) / fMix;
+  s1 = evaluate({ ...base, xF: xfMix, feedFlow: fMix, theta: theta1 });
+  s2 = evaluate({ ...base, xF: s1.y, feedFlow: s1.permFlow, theta: theta2 });
+  const co2In = base.feedFlow * base.xF;
+  const co2Out = s2.permFlow * s2.y;
+  return {
+    y1: s1.y, y2: s2.y, x2: s2.x, r2Flow,
+    overallRec: co2Out / co2In,
+    area1: s1.area, area2: s2.area, areaTot: s1.area + s2.area,
+    fMix, xfMix, p1Flow: s1.permFlow, p2Flow: s2.permFlow
+  };
+}
+
+function updateTwoStage() {
+  const t1 = +$("tsTheta1").value / 100, t2 = +$("tsTheta2").value / 100;
+  const rec = $("tsRecycle").checked;
+  $("tsTheta1Val").textContent = fmtPct(t1);
+  $("tsTheta2Val").textContent = fmtPct(t2);
+  const res = evaluateTwoStage(t1, t2, rec);
+  $("tsY1").textContent = fmtPct(res.y1);
+  $("tsY2").textContent = fmtPct(res.y2);
+  $("tsRec").textContent = fmtPct(res.overallRec);
+  $("tsArea").textContent = res.areaTot.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
+  $("tsArea1").textContent = res.area1.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
+  $("tsArea2").textContent = res.area2.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
+  $("tsFeedMix").textContent = res.fMix.toFixed(1) + " mol/s · " + fmtPct(res.xfMix) + " CO₂" + (rec ? " (fresh feed + recycle)" : " (fresh feed only)");
+  $("tsFlow1").textContent = res.p1Flow.toFixed(1) + " mol/s · " + fmtPct(res.y1) + " CO₂";
+  $("tsFlow2").textContent = res.p2Flow.toFixed(1) + " mol/s · " + fmtPct(res.y2) + " CO₂";
+  $("tsFlowR2").textContent = res.r2Flow.toFixed(1) + " mol/s · " + fmtPct(res.x2) + " CO₂" + (rec ? " → back to stage 1" : " → lost");
+  $("tsExplain").textContent = rec
+    ? `With recycle on, the stage-2 retentate (${res.r2Flow.toFixed(1)} mol/s at ${fmtPct(res.x2)} CO₂) goes back to the feed instead of being thrown away, so overall recovery rises to ${fmtPct(res.overallRec)} (from ${fmtPct(evaluateTwoStage(t1, t2, false).overallRec)} without it). It costs you a little purity — the recycled stream is leaner than fresh feed, so the mixed feed is only ${fmtPct(res.xfMix)} CO₂ and the final purity is ${fmtPct(res.y2)} instead of ${fmtPct(evaluateTwoStage(t1, t2, false).y2)} — and more area, ${res.areaTot.toLocaleString(undefined, { maximumFractionDigits: 0 })} m². Try dropping the stage-2 stage cut: at θ₂ = 20% the final purity climbs past 60%.`
+    : `Without recycle, the stage-2 retentate (${res.r2Flow.toFixed(1)} mol/s at ${fmtPct(res.x2)} CO₂) is thrown away, so overall recovery falls to ${fmtPct(res.overallRec)} even though the final purity is ${fmtPct(res.y2)}. Tick the recycle box and that stream goes back to the feed — recovery climbs, at the cost of a little purity and more area.`;
+}
+
 function tradeoff(p, n = 60) {
   const r = p.pP / p.pF, out = [];
   for (let i = 0; i < n; i++) {
@@ -233,11 +290,14 @@ function update() {
 }
 
 inputs.forEach(id => $(id).addEventListener("input", update));
+// Two-stage tab controls
+["tsTheta1", "tsTheta2"].forEach(id => { const el = $(id); if (el) el.addEventListener("input", updateTwoStage); });
+const tsRec = $("tsRecycle"); if (tsRec) tsRec.addEventListener("change", updateTwoStage);
 $("resetBtn").addEventListener("click", () => { applyPreset("flue"); });
 document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
 const hp = $("btnHighPurity"); if (hp) hp.addEventListener("click", () => { $("theta").value = 5; update(); });
 const hr = $("btnHighRecovery"); if (hr) hr.addEventListener("click", () => { $("theta").value = 90; update(); });
-// Tabs, chetools style: App / Theory / Python / AI Project
+// Tabs, chetools style: App / Theory / Python / AI Project / Two-stage / Real world
 function showTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tabpanel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
@@ -253,3 +313,4 @@ function showPySub(name) {
 }
 document.querySelectorAll(".subtab").forEach(b => b.addEventListener("click", () => showPySub(b.dataset.sub)));
 update();
+if ($("tsTheta1")) updateTwoStage();

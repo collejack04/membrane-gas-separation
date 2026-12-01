@@ -91,3 +91,10 @@ footer{color:#64748b;font-size:13px;padding:0 0 32px}
 .video-embed{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin:12px 0}
 .video-embed iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .transcript-box{max-height:420px;overflow:auto}
+
+.panel-controls label{display:block;font-weight:600;font-size:14px;margin:16px 0 4px;color:#1e1b4b}
+.panel-controls label span{float:right;color:#2563eb;font-weight:700}
+.panel-controls input[type=range]{width:100%;accent-color:#2563eb}
+.panel-controls .hint{font-size:13px;color:#64748b}
+.panel-controls .check{font-weight:600}
+.panel-controls .check input{accent-color:#2563eb;margin-right:6px}

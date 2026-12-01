@@ -187,10 +187,43 @@ r = 0.20, one stage cannot give both high purity and high recovery.
   of actual modules).
 - No concentration polarisation, fouling, or plasticisation.
 - No multicomponent feed, no water vapour, no non-ideal gas.
-- No cost, no compressor work, no two-stage/recycle design —
-  which is exactly what a real plant needs, because one stage
-  at 15% feed and α = 30 only reaches ~55% purity even at
-  very low recovery.
+- No cost, no compressor work, no cross-flow — see §9 for the
+  two-stage/recycle extension that the demo now includes.
+
+## 9. Two stages and recycle
+
+One stage at the default case (15% CO₂, α = 30, r = 0.20) tops out at
+24.3% purity and 81.0% recovery. A second stage is just the same solver
+run a second time: the stage-1 permeate is recompressed to the feed
+pressure (5 bar) and fed to stage 2. A recycle is the same solver run
+until it stops changing — the stage-2 retentate is mixed back into the
+fresh feed, so the stage-1 feed is F₀ + R₂ at
+(F₀·x₀ + R₂·x₂)/(F₀ + R₂), which is solved by fixed-point iteration on
+(R₂, x₂). Both are in `src/membrane.py` (`evaluate_two_stage`) and the
+JavaScript in the page agrees with the Python on all of them.
+
+| Design (θ₁ = θ₂ = 50%) | Final purity | Overall recovery | Total area |
+|---|---|---|---|
+| One stage | 24.3% | 81.0% | 857 m² |
+| Two stages, no recycle | 39.1% | 65.2% | 1,205 m² |
+| Two stages + recycle | 34.9% | 77.5% | 1,675 m² |
+
+Read it as a story. The second stage buys purity (24.3% → 39.1%) but
+throws recovery away (81.0% → 65.2%), because the stage-2 retentate
+still holds CO₂ and it is lost. Recycling that stream buys most of the
+recovery back (65.2% → 77.5%). It costs a little purity — the recycled
+stream is only about 8% CO₂, so it dilutes the mixed feed to 13.3% and
+the final purity settles at 34.9% instead of 39.1% — and it costs more
+area, because stage 1 now handles 13.3 mol/s instead of 10. The
+stage-2 slider is a second tradeoff of its own: at θ₂ = 20% with
+recycle, final purity climbs to 60.7%, but overall recovery falls to
+67.4%.
+
+This is not a textbook invention: UOP's Separex natural-gas plants run
+two stages with the first-stage permeate compressed into a second stage
+(Qadirpur, Pakistan: 6.5% → 2% CO₂), Evonik's Sepuran biogas process
+uses three stages, and MTR's Polaris CO₂-capture pilot at Mongstad
+recycles to enrich its feed. See the Real world tab on the site.
 
 ## References
 
