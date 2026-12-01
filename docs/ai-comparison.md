@@ -182,10 +182,16 @@ placeholders in index.html, "About this AI project".
       Note: .github/workflows/pages.yml exists locally but was NOT
       uploaded; not needed — Pages was turned on manually in Settings.
       Upload it only if you want auto-deploy on future pushes.
-- [ ] 2. YouTube presentation video — not recorded yet; link to be
-      added to index.html.
-- [ ] 3. Verbatim transcript — viewable section to be added on the site
-      after recording.
+- [x] 2. YouTube presentation video — recorded 2026-11-30, 16:11,
+      "Membrane Gas Separation": https://youtu.be/NtyMPwTFh2o
+      (second recording; first practice recording 17:47 at
+      https://youtu.be/HltPsNBG930). Link + embed added to index.html
+      (AI Project tab) as v6.
+- [x] 3. Verbatim transcript — full verbatim transcript of the second
+      recording (125 lines, [0:00]–[16:04]) added as a viewable
+      scrollable section on the site (AI Project tab) as v6.
+      Still to do on YouTube: paste the practice transcript + AI
+      critique in the video comments (req. 2).
 - [ ] 4. Documentation — theory.md is done; fill in the "About this
       AI project" section in index.html with the Model 1 / Model 2
       names, prompts, iteration notes and this file's accept/reject log.

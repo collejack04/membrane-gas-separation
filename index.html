@@ -50,7 +50,7 @@
 
   <main class="main">
     <div class="hero">
-      <div class="kicker">Separations &amp; Processes · AI Project<span class="ver-badge">v5 · ChatGPT critique applied</span></div>
+      <div class="kicker">Separations &amp; Processes · AI Project<span class="ver-badge">v6 · final video + transcript</span></div>
       <h1>Membrane gas separation: purity vs recovery</h1>
       <p>Power plants, gas wells, and farms all make a gas mix — and a thin plastic film can pull the CO₂ out without boiling anything. A single-stage CO₂ membrane, modelled with the complete-mixing model and solved by bisection on the Weller–Steiner equation. The tradeoff is mapped live: how strongly purity falls as you push for more recovery, which is what makes one stage unable to give both. JavaScript performs the computation; a Python reference confirms it.</p>
     </div>
@@ -423,7 +423,7 @@ if __name__ == &quot;__main__&quot;:
     <section class="tabpanel" id="panel-aiproject">
       <h2>About this AI project</h2>
       <p>This is an AI project exploring AI capabilities, for Separations and Processes. The demo and Python model were built with AI assistance; the student directed the plan, checked the math against the textbook complete-mixing model, and chose what to accept or reject when a second AI model critiqued the plan.</p>
-      <p><b>Models / process:</b> Plan from Model 1 — Muse, 2026-11-19. Critique from Model 2 — ChatGPT, 2026-11-30. ChatGPT reviewed the live site and repo, including the JavaScript solver and the theory page, and gave the project ~8/10. The full prompt, all 10 points, and the full accept/reject log are in <a href="docs/ai-comparison.md">docs/ai-comparison.md</a>. v4 is the Model 1 baseline; accepted changes below were implemented as v5.</p>
+      <p><b>Models / process:</b> Plan from Model 1 — Muse, 2026-11-19. Critique from Model 2 — ChatGPT, 2026-11-30. ChatGPT reviewed the live site and repo, including the JavaScript solver and the theory page, and gave the project ~8/10. The full prompt, all 10 points, and the full accept/reject log are in <a href="docs/ai-comparison.md">docs/ai-comparison.md</a>. v4 is the Model 1 baseline; accepted changes below were implemented as v5. v6 adds the final presentation video and its verbatim transcript below.</p>
       <h3>Accept / reject — with reasoning</h3>
       <table><tr><th>ChatGPT point</th><th>Decision</th><th>Reasoning</th></tr>
       <tr><td>Presets need a real membrane source</td><td>Accept in part</td><td>Fair — presets are now labelled as illustrative values within textbook ranges, not a named membrane. No specific dataset was invented, that would be fabrication.</td></tr>
@@ -436,9 +436,134 @@ if __name__ == &quot;__main__&quot;:
       <tr><td>README restructure</td><td>Accept</td><td>Rewrote it in the suggested structure: Overview, Objective, Model, Demo, Results, Validation, Limitations, AI Process, How to Run.</td></tr>
       <tr><td>Permeability vs permeance should be prominent</td><td>Accept</td><td>Added a callout on the App tab: "Selectivity → separation. Permeance → area."</td></tr>
       <tr><td>"One stage cannot give both" needs qualifying</td><td>Accept</td><td>Fair — now qualified everywhere: "For this 15% feed, α=30, r=0.20, one stage cannot give both."</td></tr></table>
-      <p><b>Presentation video:</b> <em>[YouTube link to be added]</em></p>
+      <p><b>Presentation video:</b> <a href="https://youtu.be/NtyMPwTFh2o">https://youtu.be/NtyMPwTFh2o</a> — "Membrane Gas Separation", 16:11, recorded 2026-11-30.</p>
+      <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/NtyMPwTFh2o" title="Membrane Gas Separation — presentation video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
       <h3>Verbatim YouTube auto-generated transcript</h3>
-      <p><em>[To be added as a viewable section here after the presentation is recorded]</em></p>
+      <div class="transcript-box output">[0:00] Hello, everybody. My name is Jack Cully. And today I wanted to show you guys my AI project that I did for my separations and processes class.
+[0:09] And so the topic that I decided to go with was membrane gas separation and how purity versus recovery work intertwine with each other.
+[0:19] And so to give you a background of the basis of this project is if we go to
+[0:26] my AI project tab, what we wanted to do is I made a plan in Musa AI to create a GitHub repository and a live demo that shows the membrane gas separation topic.
+[0:45] And I would then send what Musa AI told me and put it into a second model for this second model. I use chat upt.
+[0:56] And so for my second model, it would then give critiques and suggestions on what to do to improve this model.
+[1:04] And I actually have the critiques down here.
+[1:07] And so some of the critiques that they gave and whether or not I accepted or rejected them and the reasoning for it.
+[1:19] Like, for example, area there, one of their critiques that they gave me was that the area of the membrane of 857 meter squared needs its assumption stated.
+[1:36] I accepted that just because it&#x27;s nice to have our assumptions down.
+[1:43] One thing that I rejected was they said there was too much AI project language.
+[1:49] But I found that that&#x27;s kind of dumb to reject be considering this is my AI project.
+[1:55] And I should state that I used AI because this is the whole point is AI is supposed to teach me something that we did not go over
+[2:05] in class. And so I can state what I learned and how this was helpful.
+[2:12] And so let&#x27;s kind of get into this topic here. Also, I should probably show
+[2:18] they also music when I made this GitHub live demo, they also gave the Python code to make
+[2:26] sure it all works. So here&#x27;s the Python code if anybody&#x27;s interested.
+[2:32] All right. And so gas membrane separation, we in most our semester, we talked about absorption and how
+[2:45] are if we want to separate our gas, our gases, we use liquid and rain down and then the gas absorbs
+[2:53] into the liquid. But although that works really well, that consumes a lot of energy because you
+[2:59] need to reheat that liquid back into vapor. And so what&#x27;s really nice about memory men membrane gas
+[3:06] separation is that we can use our membrane, which is basically just a thin plastic layer.
+[3:13] And we can use that to separate one gas from a mix of our gases.
+[3:20] And so what that&#x27;s based on is selectivity. But it&#x27;s not only selectivity. And we&#x27;re
+[3:26] going to find that out later. And so when we think about membrane gas separation, we have
+[3:33] this main equation here. And what this equation tells us are J here, that is the flux. And so
+[3:40] if you remember flux, that is how much gas goes through per meter per second. And that is equal
+[3:48] to our permanence. And our permanence is how easily our gas can move through our material.
+[3:54] And this term here are pressure differences. This is basically our driving force for our flux.
+[4:00] And it&#x27;s basically saying that our pressure of our feed going in minus the pressure
+[4:08] of our permeant, which is what is on the other side of our membrane. And these x and y terms
+[4:15] x just denotes that you&#x27;re before the membrane and y is in your permeant or after the membrane.
+[4:22] And so if you have a really big flux, that basically means that you have less area of a membrane.
+[4:32] And so this equation here, this just helps us define our permanence. And so our permanence is
+[4:38] normally defined in GPU, that&#x27;s the units we use. And it&#x27;s equal to our permeability.
+[4:46] And our permeability is basically just the material that we use over the thickness of
+[4:52] our membrane measured in micrometers. And so if we have a very high permeability,
+[5:02] that means that all that doesn&#x27;t mean that we get a pure product. That just means that we get
+[5:10] a that just means we need less membrane to do the same separation.
+[5:19] And so one other equation that I&#x27;ll quickly mention is our pressure ratio. And our pressure
+[5:24] ratio is exactly what it says. It&#x27;s the pressure comparing our permeant over the pressure of our
+[5:30] feed. And you want this number to be a really low number, because if our approaches one,
+[5:36] if the pressures are similar on both sides, then we don&#x27;t really have a driving force.
+[5:41] And so our separation is going to be really bad. Same thing like how I mentioned in the
+[5:45] flux equation. If our pressures are very similar, we&#x27;re going to get a really bad separation.
+[5:51] There&#x27;s not going to be much of a driving force to separate these two gases.
+[5:56] And so let&#x27;s get into some of the more detailed stuff. So at each of our stage,
+[6:03] this is only a one stage process, by the way, this model only shows one stage.
+[6:07] But we have something called a stage cut. And what our stage cut labeled as theta
+[6:12] is basically how much of since we&#x27;re looking at CO2, if we&#x27;re looking at how much CO2 we want to
+[6:20] catch when it&#x27;s in a mix of CO2 and nitrogen, how much CO2 goes through the membrane in the
+[6:29] permeate and stays in the feed. And so that&#x27;s what our stage cut means. And so a lower stage cut means
+[6:35] the faster gases go through the membrane. And so that would give you a better purity.
+[6:44] But a lot of that would also stay in the feed as well. So you would not have a good
+[6:50] CO2 recovery rate. And if you had a very high stage cut, then you&#x27;d have a pretty low purity,
+[6:57] but a pretty high recovery rate. And we&#x27;ll go into that when we go into the model.
+[7:03] And so speaking of recovery, I think it&#x27;s down here, yeah, recovery, that&#x27;s equal to
+[7:11] our stage cut times the purity of our CO2 y over the composition of our feed.
+[7:17] And so when you again, like how I mentioned earlier, if you had a high stage cut,
+[7:21] you&#x27;d have a high recovery. And recovery is again how much CO2 you fed ends up in the permeate end
+[7:32] of your membrane ends up being captured, essentially in this situation.
+[7:38] And so let&#x27;s go to our app. And let&#x27;s kind of explain how some of the stuff works. So if we
+[7:43] think about a flu, a flu gas, this is just kind of like a gas that&#x27;s in your power plant,
+[7:49] 15% CO2, so 85% nitrogen, we have a feed pressure of five bar, we have our feed flow of 10 moles
+[8:00] per second, our stage cut is about 50%. Our membrane thickness is 0.1 micrometers.
+[8:11] Our permeability is about 100 barrier. I forgot to mention our selectivity.
+[8:18] Our selectivity is the permeance of our CO2 over the permeance of our nitrogen.
+[8:27] And so if we have a selectivity of 30 here, then that basically means that our CO2 is 30 times faster
+[8:35] going through the membrane than our nitrogen. And so that&#x27;s a pretty good separation.
+[8:40] If we have a low selectivity, that means that our separation is not going to be that great.
+[8:46] And so we I have GitHub made these two graphs here, or I shouldn&#x27;t say GitHub, I should say Muse.
+[8:52] Muse made these two graphs here. And so let basically the whole point of this is there&#x27;s
+[8:58] a trade off between purity and recovery. And so if I moved our stage cut down to 5%,
+[9:06] you see that down here, our purity of our CO2 that comes out in our permeate,
+[9:14] that&#x27;s 51.6% compared to our 24.3% earlier with the 50% stage cut. So our purity is a lot better.
+[9:25] But if you notice, our recovery of CO2 goes from 81% all the way down to 17.2%.
+[9:33] And so that&#x27;s kind of the trade off. And if we were to move this all the way up to 90%,
+[9:38] we would then get 16.2% purity in our permeate, which is not much more than our original 15%.
+[9:47] So we&#x27;re not getting a good separation here, but we&#x27;re recovering a lot of our CO2 here.
+[9:53] And so that&#x27;s kind of the trade off that this kind of shows here.
+[9:57] Now let&#x27;s see how selectivity affects these graphs. If we were to bring our stage cut down to where we
+[10:04] get a really pure CO2 in our permeate, and let&#x27;s increase our selectivity,
+[10:13] you notice that we get about a, from our default to now we get about a 6% increase in purity
+[10:22] in our CO2. And our recovery actually goes up as well, which is very, very important because
+[10:33] normally those two are our two trade offs. You either get better purity and less recovery
+[10:38] or better recovery and less purity. But if we change the selectivity, we can see that
+[10:44] at a low stage cut, we actually can increase both by not a lot, but a good margin.
+[10:50] But if we move this back to 50% stage cut, even if we increase our selectivity to max it out to 100,
+[11:01] we&#x27;re not really getting what we got, a 0.5 increase in purity, and a 1.6 increase in CO2.
+[11:16] So it doesn&#x27;t really, when you have a stage cut at 50%, that really doesn&#x27;t help you all that much.
+[11:26] Even more so when you have a stage cut of 90%. Your selectivity does not decide your
+[11:33] purity all by itself, and that is a main point in this. Everybody thinks your selectivity,
+[11:38] oh if you have a really high selectivity, then your separation will be really good,
+[11:43] and then your purity will increase super, or I shouldn&#x27;t say super, but your purity will increase
+[11:51] by a lot. That&#x27;s not the case here. Selectivity does not decide everything. And the reason that
+[12:03] selectivity doesn&#x27;t really decide purity all by its own is because it gets capped out by
+[12:11] our pressure ratio that we discussed earlier. And so if I were to increase our feed pressure to 20 bar,
+[12:19] you notice that we get a lot better recovery rate, but also our purity increases as well.
+[12:28] And so we can also notice on this model that our permeability, our CO2 permeability,
+[12:37] we could change this and it does not change our purity whatsoever. All this does is it changes the
+[12:44] membrane needed. If we have high permeability, we need less membrane needed to perform the
+[12:50] same separation. It does not affect our purity. And so I&#x27;m going to move this back to our
+[12:58] default. And so one other thing I want to show what this model does is I can lower the permeate
+[13:04] pressure down to 0.2 bar. And so our pressure ratio goes down to 0.04. And so what does this do?
+[13:16] Both our purity and our recovery go up by a significant, I shouldn&#x27;t say significant,
+[13:24] but it goes up by a good portion. And the reason it does this is because the flux is higher.
+[13:33] If we have a higher pressure difference, which is what our pressure ratio is, then we have a
+[13:42] higher driving force. And so our flux will be more. And so, I mean, if you also notice our
+[13:49] membrane area required is also going down. And so we&#x27;ll just have a higher flux.
+[13:55] And so this model also shows two different real life situations. We have natural gas,
+[14:02] where our CO2 is 8% in our methane. And you would think that would be a harder separation.
+[14:12] But if you notice, we&#x27;re at about 14.3% and 89.2% recovery. And what that really,
+[14:20] why that really is, even with a lower selectivity is because our feed pressure is 15 bar compared
+[14:28] to our permeate pressure of one bar. And so what really dictates your separation is really the
+[14:35] differences in pressure. Selectivity, selectivity can have a role and obviously your stage cuts.
+[14:42] But really your pressure is kind of what decides how good of a separation you want to have.
+[14:51] And so we also have biogas. This is a way easier separation where we have a rich CO2 feed of 40%.
+[15:01] And so you already see default, we have about 67% purity in our CO2 that comes out of our membrane.
+[15:10] And so we also have 83.6% of recovery. And so I&#x27;d say one takeaway from this is especially if
+[15:18] we go back to the flue gas, we&#x27;re only getting about 24% purity from one stage. This is just one stage.
+[15:29] Even when we change the stage cuts, even when we change, like if we just change the stage cut,
+[15:35] we only got max 51.6% purity and 17.2% CO2 recovery. And so if we wanted a better separation,
+[15:45] we would need multiple stages and we would need maybe a recycle to take our CO2 that&#x27;s left behind
+[15:53] and the rent to take and then recycle it back into the feed if we wanted a better separation.
+[16:04] And so I hope you guys found this interesting and I hope you have a good rest of your day.</div><p>Transcribed from the video above (faster-whisper, local transcription — YouTube had no captions yet). Word for word as spoken, with timestamps. The practice recording and its critique are in the project files.</p>
       <p><b>What I learned:</b> Selectivity alone does not set purity — pressure ratio and stage cut matter as much. Permeability moves area, not the separation curve. One stage cannot give both high purity and high recovery for this 15% feed. <b>Want to learn next:</b> two-stage design with recycle, and cross-flow (not complete-mixing) modelling.</p>
       <p><b>Attribution:</b> Individual submission — Jack Colle. Repo: <a href="https://github.com/collejack04/membrane-gas-separation">github.com/collejack04/membrane-gas-separation</a></p>
     </section>
