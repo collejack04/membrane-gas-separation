@@ -66,7 +66,7 @@ function evaluate(p) {
 // With recycle on, the stage-2 retentate is sent back and mixed with the
 // fresh feed, so the stage-1 feed depends on the recycle, which depends
 // on the feed — solved by fixed-point iteration on the stage-2 retentate.
-// Same defaults as the App tab; mirrors evaluate_two_stage() in
+// Same defaults as the One stage tab; mirrors evaluate_two_stage() in
 // src/membrane.py exactly. Verified numbers at those defaults:
 //   no recycle: final purity 39.1%, overall recovery 65.2%, area 1205 m2
 //   recycle:    final purity 34.9%, overall recovery 77.5%, area 1675 m2
@@ -87,14 +87,67 @@ function evaluateTwoStage(theta1, theta2, recycle) {
   const xfMix = (base.feedFlow * base.xF + (recycle ? r2Flow * x2 : 0)) / fMix;
   s1 = evaluate({ ...base, xF: xfMix, feedFlow: fMix, theta: theta1 });
   s2 = evaluate({ ...base, xF: s1.y, feedFlow: s1.permFlow, theta: theta2 });
+  // r2Flow/x2 always describe the stage-2 retentate stream — with
+  // recycle off it is the stream being thrown away, not zero.
+  r2Flow = s2.retFlow; x2 = s2.x;
   const co2In = base.feedFlow * base.xF;
   const co2Out = s2.permFlow * s2.y;
   return {
     y1: s1.y, y2: s2.y, x2: s2.x, r2Flow,
+    x1: s1.x, r1Flow: s1.retFlow,
     overallRec: co2Out / co2In,
     area1: s1.area, area2: s2.area, areaTot: s1.area + s2.area,
     fMix, xfMix, p1Flow: s1.permFlow, p2Flow: s2.permFlow
   };
+}
+
+// Live chart for the Two-stage tab: final purity and overall recovery
+// vs stage-2 stage cut, with recycle on (solid) and off (dashed), at the
+// current stage-1 stage cut. Same solver as evaluateTwoStage.
+function drawChart3(t1, rec) {
+  const c = $("chart3"); if (!c) return;
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height, pad = 46;
+  ctx.clearRect(0, 0, W, H);
+  const X = (th) => pad + th * (W - pad - 16);
+  const Y = (v) => H - pad - v * (H - pad - 16);
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, 14); ctx.lineTo(pad, H - pad); ctx.lineTo(W - 16, H - pad); ctx.stroke();
+  ctx.fillStyle = "#64748b"; ctx.font = "12px system-ui";
+  for (let t = 0; t <= 1.0001; t += 0.25) {
+    ctx.fillText((t * 100).toFixed(0) + "%", X(t) - 10, H - pad + 18);
+    ctx.fillText((t * 100).toFixed(0) + "%", 10, Y(t) + 4);
+  }
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px system-ui";
+  ctx.fillText("Stage-2 stage cut θ₂ →", W / 2 - 60, H - 8);
+  const sweep = (on) => {
+    const out = [], n = 25;
+    for (let i = 0; i < n; i++) {
+      const th2 = 0.05 + (0.90 - 0.05) * i / (n - 1);
+      const r = evaluateTwoStage(t1, th2, on);
+      out.push({ th2, y: r.y2, rec: r.overallRec });
+    }
+    return out;
+  };
+  const line = (pts, key, color, dashed) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash(dashed ? [6, 4] : []);
+    ctx.beginPath();
+    pts.forEach((pt, i) => { const px = X(pt.th2), py = Y(pt[key]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  const on = sweep(true), off = sweep(false);
+  line(off, "y", "#2563eb", true);
+  line(off, "rec", "#16a34a", true);
+  line(on, "y", "#2563eb", false);
+  line(on, "rec", "#16a34a", false);
+  const t2 = +$("tsTheta2").value / 100;
+  const cur = evaluateTwoStage(t1, t2, rec);
+  ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(X(t2), Y(cur.y2), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.font = "bold 12px system-ui";
+  ctx.fillStyle = "#2563eb"; ctx.fillText("— Purity (recycle on)", pad + 8, 28);
+  ctx.fillStyle = "#16a34a"; ctx.fillText("— Recovery (recycle on)", pad + 190, 28);
+  ctx.fillStyle = "#64748b"; ctx.fillText("- - Recycle off", pad + 390, 28);
 }
 
 function updateTwoStage() {
@@ -109,10 +162,21 @@ function updateTwoStage() {
   $("tsArea").textContent = res.areaTot.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
   $("tsArea1").textContent = res.area1.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
   $("tsArea2").textContent = res.area2.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²";
-  $("tsFeedMix").textContent = res.fMix.toFixed(1) + " mol/s · " + fmtPct(res.xfMix) + " CO₂" + (rec ? " (fresh feed + recycle)" : " (fresh feed only)");
-  $("tsFlow1").textContent = res.p1Flow.toFixed(1) + " mol/s · " + fmtPct(res.y1) + " CO₂";
-  $("tsFlow2").textContent = res.p2Flow.toFixed(1) + " mol/s · " + fmtPct(res.y2) + " CO₂";
-  $("tsFlowR2").textContent = res.r2Flow.toFixed(1) + " mol/s · " + fmtPct(res.x2) + " CO₂" + (rec ? " → back to stage 1" : " → lost");
+  // SVG flow diagram — live numbers
+  const setT = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  setT("svgMix", res.fMix.toFixed(1) + " mol/s · " + fmtPct(res.xfMix) + " CO₂");
+  setT("svgS1", res.area1.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²");
+  setT("svgTh1", "θ₁ = " + fmtPct(t1));
+  setT("svgP1", res.p1Flow.toFixed(1) + " mol/s · " + fmtPct(res.y1) + " CO₂");
+  setT("svgS2", res.area2.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " m²");
+  setT("svgTh2", "θ₂ = " + fmtPct(t2));
+  setT("svgProd", res.p2Flow.toFixed(1) + " mol/s · " + fmtPct(res.y2) + " CO₂");
+  setT("svgR1", res.r1Flow.toFixed(1) + " mol/s · " + fmtPct(res.x1) + " CO₂");
+  setT("svgRecLabel", rec
+    ? "Recycle: " + res.r2Flow.toFixed(1) + " mol/s · " + fmtPct(res.x2) + " CO₂ → back to stage 1"
+    : "Recycle off: " + res.r2Flow.toFixed(1) + " mol/s · " + fmtPct(res.x2) + " CO₂ is thrown away");
+  const rp = $("svgRecPath"); if (rp) rp.setAttribute("opacity", rec ? "1" : "0.3");
+  drawChart3(t1, rec);
   $("tsExplain").textContent = rec
     ? `With recycle on, the stage-2 retentate (${res.r2Flow.toFixed(1)} mol/s at ${fmtPct(res.x2)} CO₂) goes back to the feed instead of being thrown away, so overall recovery rises to ${fmtPct(res.overallRec)} (from ${fmtPct(evaluateTwoStage(t1, t2, false).overallRec)} without it). It costs you a little purity — the recycled stream is leaner than fresh feed, so the mixed feed is only ${fmtPct(res.xfMix)} CO₂ and the final purity is ${fmtPct(res.y2)} instead of ${fmtPct(evaluateTwoStage(t1, t2, false).y2)} — and more area, ${res.areaTot.toLocaleString(undefined, { maximumFractionDigits: 0 })} m². Try dropping the stage-2 stage cut: at θ₂ = 20% the final purity climbs past 60%.`
     : `Without recycle, the stage-2 retentate (${res.r2Flow.toFixed(1)} mol/s at ${fmtPct(res.x2)} CO₂) is thrown away, so overall recovery falls to ${fmtPct(res.overallRec)} even though the final purity is ${fmtPct(res.y2)}. Tick the recycle box and that stream goes back to the feed — recovery climbs, at the cost of a little purity and more area.`;
@@ -297,7 +361,7 @@ $("resetBtn").addEventListener("click", () => { applyPreset("flue"); });
 document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
 const hp = $("btnHighPurity"); if (hp) hp.addEventListener("click", () => { $("theta").value = 5; update(); });
 const hr = $("btnHighRecovery"); if (hr) hr.addEventListener("click", () => { $("theta").value = 90; update(); });
-// Tabs, chetools style: App / Theory / Python / AI Project / Two-stage / Real world
+// Tabs, chetools style: One stage / Theory / Python / AI Project / Two-stage / Real world
 function showTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tabpanel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));

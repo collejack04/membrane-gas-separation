@@ -98,3 +98,6 @@ footer{color:#64748b;font-size:13px;padding:0 0 32px}
 .panel-controls .hint{font-size:13px;color:#64748b}
 .panel-controls .check{font-weight:600}
 .panel-controls .check input{accent-color:#2563eb;margin-right:6px}
+
+.diagram{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+.diagram text{font-family:inherit}

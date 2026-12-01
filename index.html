@@ -64,7 +64,7 @@
     <p class="dimline" id="dimline">α = 30 · r = 0.20 · θ = 50.0% · xF = 15.0% · Q = 1,000 GPU · pF = 5.0 bar · pP = 1 bar</p>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="app">App</button>
+      <button class="tab active" data-tab="app">One stage</button>
       <button class="tab" data-tab="theory">Theory</button>
       <button class="tab" data-tab="python">Python (step by step)</button>
       <button class="tab" data-tab="aiproject">AI Project</button>
@@ -165,7 +165,15 @@ A = 5 / 5.84e-3 = 857 m²</div>
       <tr><td>0.72</td><td>0.192</td><td>0.916</td></tr>
       <tr><td>0.95</td><td>0.156</td><td>0.988</td></tr></table>
       <h3>8. What this model does not do</h3>
-      <ul><li>No cross-flow / counter-current pattern (those models can predict different performance and are generally more representative of actual modules).</li><li>No concentration polarisation, fouling, or plasticisation.</li><li>No multicomponent feed, no water vapour, no non-ideal gas.</li><li>No cost, no compressor work, no two-stage/recycle design — which is exactly what a real plant needs, because one stage at 15% feed and α = 30 only reaches ~55% purity even at very low recovery.</li></ul>
+      <ul><li>No cross-flow / counter-current pattern (those models can predict different performance and are generally more representative of actual modules).</li><li>No concentration polarisation, fouling, or plasticisation.</li><li>No multicomponent feed, no water vapour, no non-ideal gas.</li><li>No cost, no compressor work, no cross-flow — see §9 for the two-stage/recycle extension that the demo now includes.</li></ul>
+      <h3>9. Two stages and recycle</h3>
+      <p>One stage at the default case (15% CO₂, α = 30, r = 0.20) tops out at 24.3% purity and 81.0% recovery. A second stage is just the same solver run a second time: the stage-1 permeate is recompressed to the feed pressure (5 bar) and fed to stage 2. A recycle is the same solver run until it stops changing — the stage-2 retentate is mixed back into the fresh feed, so the stage-1 feed is F₀ + R₂ at (F₀·x₀ + R₂·x₂)/(F₀ + R₂), solved by fixed-point iteration on (R₂, x₂). Both are in <code>src/membrane.py</code> (<code>evaluate_two_stage</code>), and the JavaScript in the page agrees with the Python on all of them.</p>
+      <table><tr><th>Design (θ₁ = θ₂ = 50%)</th><th>Final purity</th><th>Overall recovery</th><th>Total area</th></tr>
+      <tr><td>One stage</td><td>24.3%</td><td>81.0%</td><td>857 m²</td></tr>
+      <tr><td>Two stages, no recycle</td><td>39.1%</td><td>65.2%</td><td>1,205 m²</td></tr>
+      <tr><td>Two stages + recycle</td><td>34.9%</td><td>77.5%</td><td>1,675 m²</td></tr></table>
+      <p>Read it as a story. The second stage buys purity (24.3% → 39.1%) but throws recovery away (81.0% → 65.2%), because the stage-2 retentate still holds CO₂ and it is lost. Recycling that stream buys most of the recovery back (65.2% → 77.5%). It costs a little purity — the recycled stream is only about 8% CO₂, so it dilutes the mixed feed to 13.3% and the final purity settles at 34.9% instead of 39.1% — and it costs more area, because stage 1 now handles 13.3 mol/s instead of 10. The stage-2 slider is a second tradeoff of its own: at θ₂ = 20% with recycle, final purity climbs to 60.7%, but overall recovery falls to 67.4%.</p>
+      <p>This is not a textbook invention: UOP's Separex natural-gas plants run two stages with the first-stage permeate compressed into a second stage (Qadirpur, Pakistan: 6.5% → 2% CO₂), Evonik's Sepuran biogas process uses three stages, and MTR's Polaris CO₂-capture pilot at Mongstad recycles to enrich its feed. See the Real world tab.</p>
       <h3>References</h3>
       <p>Seader, Henley &amp; Roper, <i>Separation Process Principles</i>; Geankoplis, <i>Transport Processes and Separation Process Principles</i>; Weller &amp; Steiner (1950), <i>J. Appl. Phys.</i> 21, 279–283; Baker, <i>Membrane Technology and Applications</i>.</p>
       <p>Full derivation: <a href="docs/theory.md">docs/theory.md</a></p>
@@ -433,10 +441,10 @@ if __name__ == &quot;__main__&quot;:
       <tr><td>Area (857 m²) needs its assumptions stated</td><td>Accept</td><td>Fair — added an assumptions note next to the area: model area, not a plant-design quote.</td></tr>
       <tr><td>Needs real validation, not just JS = Python</td><td>Accept (limiting cases + hand calc)</td><td>Added limiting cases, all checked with the Python solver (α→1 gives no separation, r→1 gives no separation and area blows up). A published-example reproduction was rejected for now as out of scope.</td></tr>
       <tr><td>Graph should help design — 90% recovery / purity markers</td><td>Accept in part</td><td>Added a 90% recovery marker and target readout (θ≈68%, purity 19.9%). Rejected a 90% purity marker — unreachable here, so it would mislead.</td></tr>
-      <tr><td>Too much "AI project" language</td><td>Reject major change</td><td>The brief requires AI-process documentation, so it has to live here. The App tab already leads with the engineering.</td></tr>
+      <tr><td>Too much "AI project" language</td><td>Reject major change</td><td>The brief requires AI-process documentation, so it has to live here. The One stage tab already leads with the engineering.</td></tr>
       <tr><td>GitHub repo polish — description, website, topics</td><td>Accept</td><td>Easy 2-minute job in GitHub Settings, not a code change.</td></tr>
       <tr><td>README restructure</td><td>Accept</td><td>Rewrote it in the suggested structure: Overview, Objective, Model, Demo, Results, Validation, Limitations, AI Process, How to Run.</td></tr>
-      <tr><td>Permeability vs permeance should be prominent</td><td>Accept</td><td>Added a callout on the App tab: "Selectivity → separation. Permeance → area."</td></tr>
+      <tr><td>Permeability vs permeance should be prominent</td><td>Accept</td><td>Added a callout on the One stage tab: "Selectivity → separation. Permeance → area."</td></tr>
       <tr><td>"One stage cannot give both" needs qualifying</td><td>Accept</td><td>Fair — now qualified everywhere: "For this 15% feed, α=30, r=0.20, one stage cannot give both."</td></tr></table>
       <p><b>Presentation video:</b> <a href="https://youtu.be/NtyMPwTFh2o">https://youtu.be/NtyMPwTFh2o</a> — "Membrane Gas Separation", 16:11, recorded 2026-11-30.</p>
       <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/NtyMPwTFh2o" title="Membrane Gas Separation — presentation video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
@@ -566,7 +574,7 @@ if __name__ == &quot;__main__&quot;:
 [15:45] we would need multiple stages and we would need maybe a recycle to take our CO2 that&#x27;s left behind
 [15:53] and the rent to take and then recycle it back into the feed if we wanted a better separation.
 [16:04] And so I hope you guys found this interesting and I hope you have a good rest of your day.</div><p>Transcribed from the video above (faster-whisper, local transcription — YouTube had no captions yet). Word for word as spoken, with timestamps. The practice recording and its critique are in the project files.</p>
-      <p><b>What I learned:</b> Selectivity alone does not set purity — pressure ratio and stage cut matter as much. Permeability moves area, not the separation curve. One stage cannot give both high purity and high recovery for this 15% feed. <b>Want to learn next:</b> two-stage design with recycle, and cross-flow (not complete-mixing) modelling.</p>
+      <p><b>What I learned:</b> The number that surprised me: raising selectivity from 30 to 100 barely moved purity at 50% stage cut — 24.3% to 24.8% — because the pressure ratio caps it. Permeability never touched the separation at all, it only changed the area. And one stage cannot give both purity and recovery, which is what pushed me to add the two-stage design with recycle. <b>Want to learn next:</b> cross-flow (not complete-mixing) modelling. The two-stage design with recycle I wanted to learn is now built — see the Two-stage tab.</p>
       <p><b>Attribution:</b> Individual submission — Jack Colle. Repo: <a href="https://github.com/collejack04/membrane-gas-separation">github.com/collejack04/membrane-gas-separation</a></p>
     </section>
 
@@ -574,7 +582,7 @@ if __name__ == &quot;__main__&quot;:
     <section class="tabpanel" id="panel-twostage">
       <h2>Two stages in series — and a recycle to fix recovery</h2>
       <p>One stage cannot give both high purity and high recovery for this feed. So real plants do what the demo does here: run the gas through a second stage, and recycle what the second stage leaves behind.</p>
-      <p>Stage 1 is the same membrane as the App tab (15% CO₂, α = 30, 100 Barrer, 0.1 µm, 5 bar feed / 1 bar permeate). Its permeate is recompressed to 5 bar and fed to stage 2 — that recompression costs energy, and it is the honest price of a second stage. Stage 2 pushes the purity up. But overall recovery falls, because the stage-2 retentate is thrown away — unless you recycle it back to the feed, so the CO₂ in it gets another pass.</p>
+      <p>Stage 1 is the same membrane as the One stage tab (15% CO₂, α = 30, 100 Barrer, 0.1 µm, 5 bar feed / 1 bar permeate). Its permeate is recompressed to 5 bar and fed to stage 2 — that recompression costs energy, and it is the honest price of a second stage. Stage 2 pushes the purity up. But overall recovery falls, because the stage-2 retentate is thrown away — unless you recycle it back to the feed, so the CO₂ in it gets another pass.</p>
 
       <div class="panel-controls">
         <label>Stage-1 stage cut θ₁ <span id="tsTheta1Val">50.0%</span></label>
@@ -586,15 +594,42 @@ if __name__ == &quot;__main__&quot;:
         <label class="check"><input type="checkbox" id="tsRecycle" checked> Recycle the stage-2 retentate back to the feed</label>
       </div>
 
-      <h2>What goes where — live flow</h2>
-      <div class="flow">
-        <div class="flowbox"><b>Mixed feed to stage 1</b><span id="tsFeedMix">13.3 mol/s · 13.3% CO₂</span></div>
-        <div class="flowarrow">→</div>
-        <div class="flowbox"><b>Stage-1 permeate → stage 2</b><span id="tsFlow1">6.7 mol/s · 21.6% CO₂</span></div>
-        <div class="flowarrow">→</div>
-        <div class="flowbox"><b>Final product (stage-2 permeate)</b><span id="tsFlow2">3.3 mol/s · 34.9% CO₂</span></div>
-      </div>
-      <p class="note-blue">Stage-2 retentate: <b id="tsFlowR2">3.3 mol/s · 8.4% CO₂ → back to stage 1</b></p>
+      <h2>What goes where — the two-stage flow</h2>
+      <svg class="diagram" viewBox="0 0 920 330" role="img" aria-label="Two-stage membrane flow diagram with recycle">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569" /></marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a" /></marker>
+        </defs>
+        <rect x="8" y="100" width="140" height="84" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" />
+        <text x="78" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Fresh feed</text>
+        <text x="78" y="154" text-anchor="middle" font-size="12" fill="#475569">10 mol/s · 15.0% CO₂</text>
+        <line x1="148" y1="142" x2="176" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arr)" />
+        <circle cx="198" cy="142" r="20" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
+        <text x="198" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#4f46e5">mix</text>
+        <line x1="218" y1="142" x2="246" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arr)" />
+        <text x="232" y="92" text-anchor="middle" font-size="12" fill="#4f46e5" id="svgMix">13.3 mol/s · 13.3% CO₂</text>
+        <rect x="248" y="100" width="172" height="84" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+        <text x="334" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Stage 1 membrane</text>
+        <text x="334" y="152" text-anchor="middle" font-size="12" fill="#475569" id="svgS1">1,180 m²</text>
+        <text x="334" y="170" text-anchor="middle" font-size="11" fill="#64748b" id="svgTh1">θ₁ = 50.0%</text>
+        <line x1="420" y1="142" x2="450" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arr)" />
+        <text x="435" y="92" text-anchor="middle" font-size="12" fill="#2563eb" id="svgP1">6.7 mol/s · 21.6% CO₂</text>
+        <rect x="452" y="100" width="172" height="84" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" />
+        <text x="538" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Stage 2 membrane</text>
+        <text x="538" y="152" text-anchor="middle" font-size="12" fill="#475569" id="svgS2">495 m²</text>
+        <text x="538" y="170" text-anchor="middle" font-size="11" fill="#64748b" id="svgTh2">θ₂ = 50.0%</text>
+        <line x1="624" y1="142" x2="654" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arr)" />
+        <rect x="656" y="100" width="256" height="84" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+        <text x="784" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Final product</text>
+        <text x="784" y="152" text-anchor="middle" font-size="12" fill="#475569" id="svgProd">3.3 mol/s · 34.9% CO₂</text>
+        <line x1="334" y1="184" x2="334" y2="220" stroke="#475569" stroke-width="2" marker-end="url(#arr)" />
+        <rect x="248" y="222" width="172" height="56" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+        <text x="334" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#1e1b4b">Retentate 1 — leaves</text>
+        <text x="334" y="264" text-anchor="middle" font-size="12" fill="#475569" id="svgR1">6.7 mol/s · 5.1% CO₂</text>
+        <path id="svgRecPath" d="M538,184 L538,308 L198,308 L198,166" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrG)" />
+        <text x="368" y="296" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d" id="svgRecLabel">Recycle: 3.3 mol/s · 8.4% CO₂ → back to stage 1</text>
+      </svg>
+      <p>The green loop is the recycle: what stage 2 leaves behind goes back to the feed instead of being thrown away. Untick the recycle box and the loop fades — and the recovery number drops with it.</p>
 
       <div class="outputs">
         <div class="out"><b id="tsY1">21.6%</b><span>Stage-1 purity</span></div>
@@ -606,13 +641,17 @@ if __name__ == &quot;__main__&quot;:
       </div>
       <p class="note-blue" id="tsExplain" style="margin-top:16px"></p>
 
+      <h2>Final purity and recovery vs stage-2 stage cut</h2>
+      <p>Solid lines are with recycle on, dashed lines are with recycle off, at your current stage-1 stage cut. The amber dot is where you are now. Watch what recycle does at low θ₂: at θ₂ = 5% the final purity with recycle is 92.7%, against 73.9% without it — the CO₂ that stage 2 leaves behind gets another pass instead of being lost.</p>
+      <canvas id="chart3" width="920" height="340"></canvas>
+
       <h2>Same defaults, three designs — the tradeoff in one table</h2>
       <table><tr><th>Design</th><th>Final purity</th><th>Overall recovery</th><th>Total area</th></tr>
       <tr><td>One stage</td><td>24.3%</td><td>81.0%</td><td>857 m²</td></tr>
       <tr><td>Two stages, no recycle</td><td>39.1%</td><td>65.2%</td><td>1,205 m²</td></tr>
       <tr><td>Two stages + recycle</td><td>34.9%</td><td>77.5%</td><td>1,675 m²</td></tr></table>
       <p>Read it as a story: the second stage buys purity (24.3% → 39.1%) but throws recovery away (81.0% → 65.2%), because the stage-2 retentate still holds CO₂ and it is lost. Recycling that stream buys most of the recovery back (65.2% → 77.5%). It costs a little purity — the recycled stream is only about 8% CO₂, so it dilutes the mixed feed to 13.3% and the final purity settles at 34.9% instead of 39.1% — and it costs more area, because stage 1 now has to handle 13.3 mol/s instead of 10. And the stage-2 slider is a second tradeoff of its own: at θ₂ = 20% with recycle, final purity climbs to 60.7%, but overall recovery falls to 67.4%.</p>
-      <p class="note-blue">All numbers here come from the same complete-mixing solver as the App tab — stage 2 is just the solver run a second time, and the recycle is the same solver run until the recycled stream stops changing. Python (<code>src/membrane.py</code>, <code>evaluate_two_stage</code>) and the JavaScript in this page agree on all of them.</p>
+      <p class="note-blue">All numbers here come from the same complete-mixing solver as the One stage tab — stage 2 is just the solver run a second time, and the recycle is the same solver run until the recycled stream stops changing. Python (<code>src/membrane.py</code>, <code>evaluate_two_stage</code>) and the JavaScript in this page agree on all of them.</p>
     </section>
 
     <section class="tabpanel" id="panel-realworld">
